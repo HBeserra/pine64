@@ -29,6 +29,10 @@ To get started, you'll need the following:
 - Add simple device (GPIO or LEDs)
 - Add the 7" LCD display
 
+## Wall panel (Home Assistant)
+
+To use the board as a Home Assistant wall panel with the 7" touch LCD (Armbian, kernel 6.18), see [50-home-assistant](./50-home-assistant/README.md) (in Portuguese).
+
 # Terms
 
 - **Device Tree Source (DTS)**: A description of the hardware components in a system and their configuration. It is used by the Linux kernel to manage and interface with the hardware.
