@@ -66,6 +66,22 @@ git clone https://github.com/HBeserra/pine64.git
 cd pine64/50-home-assistant/scripts
 ```
 
+## Device tree usado
+
+| Camada | Arquivo | Origem |
+| --- | --- | --- |
+| Base | `allwinner/sun50i-a64-pine64-plus.dtb` | Kernel mainline. É o DTB que o U-Boot `pine64_plus_defconfig` do Armbian carrega sozinho; vale para as placas de 1 GB e 2 GB (a RAM é detectada no boot). |
+| Tela + touch | `overlay/sun50i-a64-pine64-7inch-lcd.dtbo` | Overlay do Armbian. Liga DSI, D-PHY, painel Feiyang, backlight por PWM e o touch GT911 no I2C0. |
+
+Não é preciso trocar o DTB base nem usar o `.dts` customizado de
+`40-buildroot`. Para conferir na placa:
+
+```bash
+cat /proc/device-tree/model        # Pine64+
+ls /boot/dtb/allwinner/sun50i-a64-pine64-plus.dtb
+ls /boot/dtb/allwinner/overlay/sun50i-a64-pine64-7inch-lcd.dtbo
+```
+
 ## 3. Ligar o LCD e o touch
 
 ```bash
