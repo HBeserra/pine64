@@ -138,13 +138,20 @@ static int feiyang_unprepare(struct drm_panel *panel)
 	return 0;
 }
 
+/*
+ * The A64 PLL-MIPI can't go below 500 MHz (enforced since v6.9) and must run
+ * at 6x the pixel clock here (24 bpp / 4 lanes). The original 55 MHz needs
+ * 330 MHz, gets clamped, and the panel is fed at ~87 Hz and stays black.
+ * 83.5 MHz fits; the longer front porch keeps the original line time (26.2 us)
+ * and 60 Hz, which burst mode allows.
+ */
 static const struct drm_display_mode feiyang_default_mode = {
-	.clock		= 55000,
+	.clock		= 83500,
 
 	.hdisplay	= 1024,
-	.hsync_start	= 1024 + 310,
-	.hsync_end	= 1024 + 310 + 20,
-	.htotal		= 1024 + 310 + 20 + 90,
+	.hsync_start	= 1024 + 1057,
+	.hsync_end	= 1024 + 1057 + 20,
+	.htotal		= 1024 + 1057 + 20 + 90,
 
 	.vdisplay	= 600,
 	.vsync_start	= 600 + 12,

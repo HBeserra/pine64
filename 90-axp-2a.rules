@@ -1,0 +1,1 @@
+ACTION!="remove", SUBSYSTEM=="power_supply", KERNEL=="axp813-ac", ATTR{input_current_limit}="2000000"

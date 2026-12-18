@@ -1,0 +1,69 @@
+/dts-v1/;
+/plugin/;
+/*
+ * LCD 7" da Pine64 (Feiyang FY07024DI26A30-D + touch Goodix GT911) na Pine A64+.
+ * Conferido contra os dtbs 6.18.64 e 6.18.68-current-sunxi64. de, mixer0, tcon0, dldo2 e o
+ * pinctrl do r_pwm ja vem prontos no dtb base, por isso nao aparecem aqui.
+ * Bancos do &pio: 3 = PD, 7 = PH.
+ */
+/ {
+	compatible = "allwinner,sun50i-a64";
+
+	/* VCC-CTP: alimenta o touch, desligado no dtb base */
+	fragment@0 { target = <&reg_ldo_io0>; __overlay__ {
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-name = "vcc-ctp";
+		status = "okay";
+	}; };
+
+	fragment@1 { target = <&i2c0>; __overlay__ {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		status = "okay";
+
+		touchscreen@5d {
+			compatible = "goodix,gt911";
+			reg = <0x5d>;
+			interrupt-parent = <&pio>;
+			interrupts = <7 4 1>;		/* PH4, IRQ_TYPE_EDGE_RISING */
+			/* INT + RST juntos deixam o driver resetar o chip e fixar 0x5d */
+			irq-gpios = <&pio 7 4 0>;	/* PH4 */
+			reset-gpios = <&pio 7 11 0>;	/* PH11 */
+			touchscreen-inverted-x;	/* touch montado a 180 graus da imagem */
+			touchscreen-inverted-y;
+			AVDD28-supply = <&reg_ldo_io0>;
+			VDDIO-supply = <&reg_ldo_io0>;
+		};
+	}; };
+
+	fragment@2 { target = <&dphy>; __overlay__ { status = "okay"; }; };
+
+	fragment@3 { target = <&r_pwm>; __overlay__ { status = "okay"; }; };
+
+	fragment@4 { target-path = "/"; __overlay__ {
+		lcd_backlight: backlight {
+			compatible = "pwm-backlight";
+			pwms = <&r_pwm 0 50000 1>;	/* PL10, 20 kHz, polaridade invertida */
+			enable-gpios = <&pio 7 10 0>;	/* PH10 */
+			brightness-levels = <1 2 4 8 16 32 64 128 512>;
+			default-brightness-level = <6>;	/* indice: 6 = 12,5%, 7 = 25%, 8 = 100% */
+		};
+	}; };
+
+	fragment@5 { target = <&dsi>; __overlay__ {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		vcc-dsi-supply = <&reg_dldo1>;
+		status = "okay";
+
+		panel@0 {
+			compatible = "feiyang,fy07024di26a30d";
+			reg = <0>;
+			dvdd-supply = <&reg_dldo2>;
+			avdd-supply = <&reg_dc1sw>;
+			reset-gpios = <&pio 3 24 0>;	/* PD24 */
+			backlight = <&lcd_backlight>;
+		};
+	}; };
+};
