@@ -1,0 +1,43 @@
+/dts-v1/;
+/plugin/;
+/ {
+	compatible = "allwinner,sun50i-a64";
+	fragment@0 { target = <&reg_ldo_io0>; __overlay__ {
+		regulator-min-microvolt = <3300000>; regulator-max-microvolt = <3300000>;
+		regulator-name = "vcc-ctp"; status = "okay"; }; };
+	fragment@1 { target = <&reg_dldo2>; __overlay__ {
+		regulator-min-microvolt = <3300000>; regulator-max-microvolt = <3300000>;
+		regulator-name = "vcc-mipi"; }; };
+	fragment@2 { target = <&i2c0>; __overlay__ {
+		#address-cells = <1>; #size-cells = <0>; status = "okay";
+		touchscreen@5d {
+			compatible = "goodix,gt911"; reg = <0x5d>;
+			interrupt-parent = <&pio>; interrupts = <7 4 1>;
+			irq-gpios = <&pio 7 4 0>; reset-gpios = <&pio 7 11 0>;
+			AVDD28-supply = <&reg_ldo_io0>; VDDIO-supply = <&reg_ldo_io0>;
+			touchscreen-size-x = <1024>; touchscreen-size-y = <600>;
+		}; }; };
+	fragment@3 { target = <&de>;     __overlay__ { status = "okay"; }; };
+	fragment@4 { target = <&mixer0>; __overlay__ { status = "okay"; }; };
+	fragment@5 { target = <&tcon0>;  __overlay__ { status = "okay"; }; };
+	fragment@6 { target = <&dphy>;   __overlay__ { status = "okay"; }; };
+	fragment@7 { target = <&r_pwm>;  __overlay__ {
+		pinctrl-names = "default"; pinctrl-0 = <&r_pwm_pin>; status = "okay"; }; };
+	fragment@8 { target-path = "/"; __overlay__ {
+		lcd_backlight: backlight {
+			compatible = "pwm-backlight";
+			pwms = <&r_pwm 0 50000 1>;   /* 1 = PWM_POLARITY_INVERTED */
+			enable-gpios = <&pio 7 10 0>;
+			brightness-levels = <1 2 4 8 16 32 64 128 512>;
+			default-brightness-level = <8>;
+		}; }; };
+	fragment@9 { target = <&dsi>; __overlay__ {
+		#address-cells = <1>; #size-cells = <0>;
+		vcc-dsi-supply = <&reg_dldo1>; status = "okay";
+		panel@0 {
+			compatible = "feiyang,fy07024di26a30d"; reg = <0>;
+			dvdd-supply = <&reg_dldo2>; avdd-supply = <&reg_dc1sw>;
+			reset-gpios = <&pio 3 24 0>;   /* PD24 */
+			backlight = <&lcd_backlight>;
+		}; }; };
+};
